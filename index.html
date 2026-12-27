@@ -1,0 +1,967 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{color-scheme:light}body{margin:0;font-size:14px}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Flykart.fpv</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Unbounded:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: white product-catalogue site. Centered hero, grey statement band, hex-framed feature rows, rounded spec cards, dark footer. */
+:root{
+  --bg:#ffffff; --surface:#ffffff; --stage:#f4f5f7; --ink:#0d0f14; --muted:#646873; --line:#e8e9ed;
+  --blue:#0b5fd0; --blue-soft:#eef3ff; --orange:#ff7a1a; --btn:#0d0f14; --btn-ink:#ffffff;
+  --band:#f6f7f9; --foot-bg:#f6f7f9; --foot-ink:#0d0f14; --foot-muted:#646873; --foot-line:#e3e4e8;
+  --shadow:0 1px 2px rgba(13,15,20,.04),0 18px 44px -16px rgba(13,15,20,.18);
+  --show-light:block; --show-dark:none; color-scheme:light;
+  --f-card:'Plus Jakarta Sans','Inter',system-ui,sans-serif;
+  --f-display:'Unbounded','Inter',system-ui,sans-serif;
+  --f-serif:'Instrument Serif','Georgia',serif;
+  --f-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-mono:'JetBrains Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--bg)}
+img{max-width:100%;display:block}
+a{color:inherit}
+h1,h2,h3{font-family:var(--f-display);font-weight:500;letter-spacing:-.035em;line-height:1.08;margin:0;text-wrap:balance}
+p{margin:0}
+.wrap{width:100%;max-width:1200px;margin-inline:auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+.serif{font-family:var(--f-serif);font-style:italic;font-weight:400;letter-spacing:-.01em}
+.mono{font-family:var(--f-mono)}
+.eyebrow{font-family:var(--f-mono);font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);display:inline-flex;align-items:center;gap:.6rem}
+.eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--orange)}
+.btn{display:inline-flex;align-items:center;gap:.55rem;border:0;border-radius:999px;background:var(--btn);color:var(--btn-ink);font:500 .92rem/1 var(--f-body);padding:.95rem 1.4rem;cursor:pointer;text-decoration:none;transition:transform .2s,opacity .2s}
+.btn:hover{transform:translateY(-1px);opacity:.9}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.btn.small{padding:.7rem 1.1rem;font-size:.85rem}
+.btn svg{width:16px;height:16px}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:6px}
+
+/* header */
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid transparent}
+header.top.scrolled{border-bottom-color:var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:1rem;height:68px}
+.logo img{height:26px;width:auto}
+.logo .l-dark{display:var(--show-dark)}
+.logo .l-light{display:var(--show-light)}
+nav.links{display:flex;gap:2rem;font-size:.9rem;color:var(--muted)}
+nav.links a{text-decoration:none;transition:color .2s}
+nav.links a:hover{color:var(--ink)}
+.menu-btn{display:none;background:none;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:.55rem .9rem;font:500 .85rem var(--f-body);cursor:pointer}
+.mobile-nav{display:none}
+
+/* hero */
+.hero{padding-block:clamp(40px,6vw,72px) 0;text-align:center}
+.hero h1{font-size:clamp(2.2rem,6.2vw,5rem);max-width:15ch;margin:1.2rem auto 0}
+.hero h1 .serif{font-size:1.12em;color:var(--blue)}
+.hero p.lead{max-width:56ch;margin:1.4rem auto 0;color:var(--muted);font-size:1.05rem}
+.hero .cta{display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap;margin-top:1.8rem}
+.hero-stage{position:relative;margin:clamp(12px,3vw,30px) auto 0;max-width:640px}
+.hero-stage img{width:100%;height:auto;max-height:640px;object-fit:contain;filter:drop-shadow(0 40px 36px rgba(12,13,16,.22));animation:float 7s ease-in-out infinite}
+.hero-stage::after{content:"";position:absolute;left:18%;right:18%;bottom:-6px;height:22px;border-radius:50%;background:radial-gradient(closest-side,rgba(12,13,16,.18),transparent)}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.hero-tag{position:absolute;font-family:var(--f-mono);font-size:.72rem;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:.45rem .8rem;color:var(--ink);white-space:nowrap;box-shadow:0 8px 24px rgba(12,13,16,.08)}
+.hero-tag b{color:var(--blue);font-weight:500}
+.t1{left:-8%;top:18%}.t2{right:-9%;top:44%}.t3{left:2%;bottom:12%}
+
+/* founder teaser, first section of the home page */
+.ft{padding-top:clamp(14px,2.4vw,28px)}
+.ft-card{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);grid-template-areas:"photo head body";align-items:center;gap:clamp(18px,4vw,56px);background:var(--surface);border:1px solid var(--line);border-radius:34px;box-shadow:var(--shadow);padding:clamp(18px,3vw,34px) clamp(18px,4vw,48px)}
+.ft-photo{grid-area:photo;position:relative;width:clamp(150px,17vw,210px);aspect-ratio:1/1}
+.ft-disc{position:absolute;inset:0;border-radius:50%;background:linear-gradient(150deg,#ffb36b,#ff7a1a 70%);transform:translate(-7%,6%)}
+.ft-photo img{position:relative;width:100%;height:100%;object-fit:cover;border-radius:50%;border:5px solid #fff}
+.ft-head{grid-area:head;display:grid;gap:.5rem;min-width:0}
+.ft-hi{font-family:var(--f-mono);font-size:.8rem;color:var(--orange)}
+.ft-head h2{font:400 clamp(2.1rem,4.4vw,3.6rem)/.95 var(--f-serif);text-transform:uppercase;letter-spacing:-.01em}
+.ft-role{font:700 .72rem/1.5 var(--f-card);letter-spacing:.1em;text-transform:uppercase;color:var(--blue)}
+.ft-body{grid-area:body;display:grid;gap:1rem;justify-items:start;min-width:0}
+.ft-body p{color:var(--muted);font-size:.95rem}
+@media (max-width:820px){
+  .ft-card{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"photo head" "body body";gap:18px 22px;border-radius:28px}
+  .ft-photo{width:104px}
+  .ft-photo img{border-width:3px}
+}
+
+/* statement band */
+.band{background:var(--band);margin-top:clamp(40px,6vw,80px);padding-block:clamp(56px,8vw,104px)}
+.band p{font-family:var(--f-display);font-weight:400;letter-spacing:-.03em;font-size:clamp(1.4rem,3.4vw,2.7rem);line-height:1.22;text-align:center;max-width:26ch;margin-inline:auto;text-wrap:balance}
+.band p .ico{display:inline-block;width:1.6em;height:.9em;vertical-align:-.08em;margin-inline:.15em}
+.band p .ico svg{width:100%;height:100%}
+.band p .serif{color:var(--blue);font-size:1.1em}
+
+/* feature rows */
+.feature{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(24px,6vw,96px);padding-block:clamp(48px,7vw,96px)}
+.feature.rev .f-copy{order:2}
+.f-copy{display:grid;gap:1.1rem;justify-items:start;min-width:0}
+.f-copy h2{font-size:clamp(1.6rem,3.4vw,2.6rem)}
+.f-copy p{color:var(--muted);max-width:44ch}
+.f-points{display:flex;flex-wrap:wrap;gap:.5rem;margin:.2rem 0 .4rem;padding:0;list-style:none}
+.f-points li{font-family:var(--f-mono);font-size:.78rem;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:.4rem .8rem}
+.hex{position:relative;aspect-ratio:1/1;width:min(100%,520px);justify-self:center;min-width:0;max-width:100%;background:var(--surface);border:1px solid var(--line);border-radius:44px;box-shadow:var(--shadow);overflow:hidden}
+.hex::before{content:attr(data-ghost);position:absolute;left:50%;top:6%;transform:translateX(-50%);font:800 clamp(4rem,11vw,8rem)/1 var(--f-card);letter-spacing:-.05em;white-space:nowrap;background:linear-gradient(180deg,#e8eaee 10%,rgba(232,234,238,0) 90%);-webkit-background-clip:text;background-clip:text;color:transparent;pointer-events:none}
+.hex img{position:absolute;inset:0;margin:auto;width:84%;height:72%;object-fit:contain;filter:drop-shadow(0 26px 22px rgba(13,15,20,.2))}
+
+/* stats */
+.stats-head{display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:end;padding-top:clamp(40px,6vw,80px)}
+.stats-head p{color:var(--muted);max-width:46ch;justify-self:end}
+.stats-head h2,.sec-head h2{font-size:clamp(1.6rem,3.4vw,2.6rem)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:2rem}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:30px;box-shadow:var(--shadow);padding:1.6rem;display:grid;gap:3rem;min-width:0}
+.stat .k{display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.stat .v{font-family:var(--f-display);font-size:clamp(1.7rem,3vw,2.5rem);letter-spacing:-.04em;line-height:1}
+.stat .v small{font-size:.45em;letter-spacing:0;color:var(--muted);margin-left:.3rem;font-family:var(--f-body)}
+.stat .d{color:var(--muted);font-size:.88rem;margin-top:.5rem}
+
+/* fleet */
+section.block{padding-top:clamp(64px,9vw,120px)}
+.sec-head{display:flex;justify-content:space-between;align-items:end;gap:2rem;flex-wrap:wrap}
+.sec-head p{color:var(--muted);max-width:46ch}
+.chips{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1.8rem}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--ink);font:500 .85rem var(--f-body);border-radius:999px;padding:.6rem 1rem;cursor:pointer;transition:all .2s}
+.chip .n{font-family:var(--f-mono);color:var(--muted);margin-left:.4rem;font-size:.75rem}
+.chip[aria-pressed="true"]{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
+.chip[aria-pressed="true"] .n{color:inherit;opacity:.65}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:30px 22px;margin-top:1.8rem}
+.pcard{display:grid;gap:10px;align-content:start;min-width:0}
+.pc-main{position:relative;overflow:hidden;background:var(--surface);border:1px solid var(--line);border-radius:34px;box-shadow:var(--shadow);padding:18px;display:grid;gap:6px;transition:transform .3s ease,box-shadow .3s ease}
+.pcard:hover .pc-main{transform:translateY(-4px);box-shadow:0 1px 2px rgba(13,15,20,.05),0 30px 60px -20px rgba(13,15,20,.26)}
+.pc-ghost{position:absolute;left:50%;top:46px;transform:translateX(-50%);font:800 clamp(4.2rem,8vw,5.6rem)/1 var(--f-card);letter-spacing:-.05em;white-space:nowrap;background:linear-gradient(180deg,#e8eaee 10%,rgba(232,234,238,0) 88%);-webkit-background-clip:text;background-clip:text;color:transparent;pointer-events:none;user-select:none}
+.pc-top{position:relative;display:flex;justify-content:space-between;align-items:center;gap:.6rem}
+.pill{font:600 .7rem/1 var(--f-card);letter-spacing:.02em;background:var(--stage);border-radius:999px;padding:.5rem .8rem;white-space:nowrap}
+.pc-code{font-family:var(--f-mono);font-size:.66rem;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;text-align:right}
+.pc-img{position:relative;height:210px;width:100%;object-fit:contain;margin:6px 0 2px;filter:drop-shadow(0 22px 18px rgba(13,15,20,.2));transition:transform .4s ease}
+.pcard:hover .pc-img{transform:scale(1.04)}
+.pc-foot{position:relative;display:flex;justify-content:space-between;align-items:flex-end;gap:1rem}
+.pc-name{min-width:0}
+.pc-name h3{font:800 1.3rem/1.1 var(--f-card);letter-spacing:-.01em;text-transform:uppercase}
+.pc-name p{color:var(--muted);font-size:.8rem;line-height:1.45;margin-top:.35rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pc-foot .btn{flex:none;padding:.8rem 1.15rem;font:600 .8rem/1 var(--f-card)}
+.pc-stats{background:var(--surface);border:1px solid var(--line);border-radius:24px;box-shadow:0 1px 2px rgba(13,15,20,.04),0 12px 26px -16px rgba(13,15,20,.18);display:grid;grid-template-columns:repeat(3,1fr);padding:14px 4px}
+.pc-stats>div{display:flex;align-items:center;gap:.55rem;padding:0 10px;min-width:0}
+.pc-stats>div+div{border-left:1px solid var(--line)}
+.pc-stats svg{width:18px;height:18px;flex:none;color:var(--ink)}
+.pc-stats span{min-width:0;display:grid}
+.pc-stats small{font-size:.64rem;color:var(--muted);line-height:1.3}
+.pc-stats b{font:700 .76rem/1.3 var(--f-card);overflow-wrap:anywhere}
+
+/* lineup marquee */
+.lineup{margin-top:clamp(64px,9vw,120px);background:var(--stage);padding-block:46px;overflow:hidden;color:#0c0d10}
+.lineup .eyebrow{color:#5d6068}
+.track{display:flex;gap:70px;width:max-content;margin-top:26px;animation:slide 60s linear infinite;align-items:center}
+.track img{height:130px;width:auto;flex:none}
+@keyframes slide{to{transform:translateX(-50%)}}
+
+/* compare */
+.table-wrap{overflow-x:auto;margin-top:1.8rem;border:1px solid var(--line);border-radius:22px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:880px;font-size:.88rem}
+th,td{text-align:left;padding:.95rem 1.1rem;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-family:var(--f-mono);font-weight:500;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);background:var(--surface);position:sticky;top:0}
+tbody tr:last-child td{border-bottom:0}
+td:first-child,th:first-child{position:sticky;left:0;background:var(--surface);z-index:1}
+td.m{font-family:var(--f-mono);font-size:.82rem}
+td .name{font-family:var(--f-display);font-size:.9rem;letter-spacing:-.02em;display:flex;align-items:center;gap:.8rem}
+td .name img{width:44px;height:34px;object-fit:contain;background:var(--stage);border-radius:8px;padding:3px}
+tbody tr{cursor:pointer;transition:background .15s}
+tbody tr:hover td{background:var(--blue-soft)}
+.note{color:var(--muted);font-size:.8rem;margin-top:.9rem}
+
+/* tech */
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:2rem}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:1.5rem;display:grid;gap:1rem;align-content:start;min-width:0}
+.tile .ic{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;color:var(--blue)}
+.tile .ic svg{width:20px;height:20px}
+.tile h3{font-size:1.02rem}
+.tile p{color:var(--muted);font-size:.9rem}
+
+/* rescue */
+.rescue{background:var(--band);margin-top:clamp(64px,9vw,120px);padding-block:clamp(40px,6vw,80px)}
+.rescue .feature{padding-block:0}
+.mods{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:.6rem;width:100%}
+.mod{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:1rem}
+.mod b{display:block;font-family:var(--f-display);font-weight:500;font-size:.88rem;letter-spacing:-.02em}
+.mod span{font-family:var(--f-mono);font-size:.74rem;color:var(--muted)}
+
+/* faq */
+.faq{display:grid;grid-template-columns:1fr 1.4fr;gap:clamp(24px,6vw,96px);align-items:start}
+details{border-bottom:1px solid var(--line);padding-block:1.2rem}
+details:first-child{border-top:1px solid var(--line)}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:1rem;font-weight:500}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-family:var(--f-mono);font-size:1.2rem;line-height:1;transition:transform .2s;color:var(--muted)}
+details[open] summary::after{transform:rotate(45deg)}
+details p{color:var(--muted);margin-top:.8rem;max-width:56ch}
+
+/* contact */
+.contact{display:grid;grid-template-columns:1fr 1.1fr;gap:clamp(24px,6vw,80px);background:var(--surface);border:1px solid var(--line);border-radius:32px;padding:clamp(24px,5vw,56px)}
+.contact h2{font-size:clamp(1.6rem,3.2vw,2.4rem)}
+.contact .side{display:grid;gap:1rem;align-content:start;min-width:0}
+.contact .side p{color:var(--muted)}
+.copyline{font-family:var(--f-mono);font-size:.85rem;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:.8rem 1rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+form{display:grid;gap:1rem;min-width:0}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+label{display:grid;gap:.4rem;font-size:.8rem;color:var(--muted);font-family:var(--f-mono);letter-spacing:.04em}
+input,select,textarea{width:100%;font:400 .95rem var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:.85rem 1rem}
+textarea{min-height:110px;resize:vertical}
+.ready{display:grid;gap:.9rem;background:var(--blue-soft);border-radius:18px;padding:1.2rem}
+.ready pre{margin:0;white-space:pre-wrap;font:400 .85rem/1.55 var(--f-mono);overflow-wrap:anywhere}
+.ready .acts{display:flex;gap:.6rem;flex-wrap:wrap}
+
+/* footer */
+footer{background:var(--foot-bg);color:var(--foot-ink);margin-top:clamp(64px,9vw,120px);padding-block:56px 28px}
+.f-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:2.5rem}
+footer img{height:28px;width:auto}
+footer p,footer a{color:var(--foot-muted);font-size:.88rem;text-decoration:none}
+footer a:hover{color:var(--foot-ink)}
+footer h4{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--foot-muted);margin:0 0 1rem;font-weight:500}
+footer ul{list-style:none;margin:0;padding:0;display:grid;gap:.6rem}
+.f-bottom{border-top:1px solid var(--foot-line);margin-top:2.5rem;padding-top:1.4rem;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+
+/* modal */
+.overlay{position:fixed;inset:0;z-index:100;background:rgba(8,9,12,.62);display:flex;align-items:flex-end;justify-content:center;padding:0}
+.overlay[hidden]{display:none!important}
+.panel{background:var(--bg);color:var(--ink);width:min(1000px,100%);max-height:92vh;overflow:auto;border-radius:28px 28px 0 0;display:grid;grid-template-columns:.9fr 1.1fr;position:relative}
+.p-stage{background:var(--stage);margin:14px;border-radius:30px;display:grid;place-items:center;padding:8%;position:sticky;top:14px;align-self:start;aspect-ratio:1/1}
+.p-stage img{max-width:100%;max-height:100%;object-fit:contain}
+.p-body{padding:1.8rem clamp(18px,3vw,34px) 2rem 14px;min-width:0}
+.p-body h2{font-size:clamp(1.5rem,3vw,2.2rem);margin-top:.5rem}
+.p-body .tag{color:var(--muted);margin-top:.6rem}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:1.4rem}
+.keys div{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:.8rem}
+.keys span{display:block;font-family:var(--f-mono);font-size:.64rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.keys b{font-family:var(--f-mono);font-weight:500;font-size:.88rem;overflow-wrap:anywhere}
+dl{margin:1.4rem 0 0;display:grid}
+dl div{display:grid;grid-template-columns:minmax(110px,.8fr) 1.6fr;gap:1rem;padding:.7rem 0;border-bottom:1px solid var(--line);font-size:.9rem}
+dl dt{color:var(--muted);font-family:var(--f-mono);font-size:.76rem;letter-spacing:.04em;text-transform:uppercase;padding-top:.15rem}
+dl dd{margin:0;overflow-wrap:anywhere}
+.close{position:absolute;right:18px;top:18px;z-index:2;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font-size:1.1rem}
+
+/* founder page: editorial portfolio poster */
+.fd{--sun:#ff7a1a}
+.fd-back{display:inline-block;margin-top:1.1rem;font-size:.85rem;color:var(--muted);text-decoration:none}
+.fd-back:hover{color:var(--ink)}
+.fd-mast{display:flex;align-items:center;gap:1rem;padding-top:1.4rem;font-family:var(--f-mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase}
+.fd-mast i{flex:1;height:1px;background:var(--ink);opacity:.18}
+.fd-mast b{color:var(--sun);font-size:1rem;font-weight:400}
+.fd-word{display:block;width:100%;height:auto;margin-top:1rem;overflow:visible;user-select:none;pointer-events:none}
+.fd-word text{font:400 330px 'Anton','Oswald','Impact','Arial Narrow',sans-serif;fill:var(--ink)}
+.fd-hero{display:grid;grid-template-columns:1fr 1.05fr;gap:clamp(20px,4vw,56px);align-items:start;position:relative}
+.fd-photo{order:2;position:relative;z-index:2;margin:-9% 0 0;width:min(100%,540px);justify-self:end;aspect-ratio:1/1;min-width:0}
+.fd-disc{position:absolute;inset:0;border-radius:50%;background:linear-gradient(150deg,#ffb36b,#ff7a1a 70%);transform:translate(-7%,6%)}
+.fd-ring{position:absolute;inset:-6%;border-radius:50%;border:1px solid #d9dbe0}
+.fd-dots{position:absolute;left:-12%;bottom:2%;width:96px;height:96px;background-image:radial-gradient(#b9bcc4 1.6px,transparent 2px);background-size:19px 19px}
+.fd-photo img{position:relative;width:100%;height:100%;object-fit:cover;border-radius:50%;border:10px solid #fff;box-shadow:0 30px 60px -24px rgba(13,15,20,.45)}
+.fd-badge{position:absolute;right:-2%;top:6%;width:122px;height:122px;background:#fff;border-radius:50%;box-shadow:var(--shadow);animation:spin 22s linear infinite}
+.fd-badge text{font:600 9.4px var(--f-mono);letter-spacing:.18em;fill:var(--ink);text-transform:uppercase}
+@keyframes spin{to{transform:rotate(360deg)}}
+.fd-pin{position:absolute;right:0;bottom:4%;display:flex;align-items:center;gap:.45rem;background:#fff;border-radius:999px;padding:.6rem 1rem;box-shadow:var(--shadow);font:600 .78rem var(--f-card)}
+.fd-pin svg{width:16px;height:16px;color:var(--sun)}
+.fd-copy{order:1;display:grid;gap:1.1rem;justify-items:start;padding-top:2.2rem;min-width:0}
+.fd-copy .hi{font-family:var(--f-mono);font-size:.95rem;color:var(--sun)}
+.fd-name{font:400 clamp(3.6rem,8.4vw,7rem)/.9 var(--f-serif);letter-spacing:-.015em;text-transform:uppercase;margin:0}
+.fd-role{font:700 .8rem/1.5 var(--f-card);letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.fd-tag{font:400 clamp(1.6rem,2.8vw,2.1rem)/1.15 var(--f-serif);max-width:20ch;text-wrap:balance}
+.fd-tag em{color:var(--sun)}
+.fd-copy .lead{color:var(--muted);max-width:44ch}
+.fd-cta{display:flex;gap:.7rem;flex-wrap:wrap}
+.fd-cta .btn svg{width:16px;height:16px}
+.btn.line{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.fd-strip{display:grid;grid-template-columns:repeat(4,1fr);background:var(--stage);border-radius:26px;padding:22px 6px;margin-top:clamp(40px,6vw,72px)}
+.fd-strip>div{display:flex;gap:.9rem;align-items:center;padding:0 22px;min-width:0}
+.fd-strip>div+div{border-left:1px solid #dcdee3}
+.fd-strip svg{width:30px;height:30px;flex:none}
+.fd-strip b{display:block;font:700 .95rem/1.3 var(--f-card)}
+.fd-strip small{display:block;font-family:var(--f-mono);font-size:.64rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.fd-head{display:flex;align-items:flex-end;gap:1.4rem;margin-bottom:1.6rem;flex-wrap:wrap}
+.fd-head h2{font:400 clamp(2.1rem,4.4vw,3.2rem)/.95 var(--f-serif);text-transform:uppercase;letter-spacing:-.01em}
+.fd-head h2 span{display:block;color:var(--sun)}
+.fd-head i{flex:1;min-width:40px;height:1px;background:var(--line);margin-bottom:.6rem}
+.fd-head a{font:600 .74rem var(--f-card);letter-spacing:.1em;text-transform:uppercase;text-decoration:none;white-space:nowrap}
+.fd-works{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.fd-work{background:none;border:0;padding:0;text-align:left;cursor:pointer;color:var(--ink);font-family:var(--f-body);min-width:0;display:grid;gap:.8rem}
+.fd-work .shot{background:var(--stage);border-radius:22px;aspect-ratio:1/1;display:grid;place-items:center;padding:9%;overflow:hidden}
+.fd-work .shot img{width:100%;height:100%;object-fit:contain;transition:transform .35s}
+.fd-work:hover .shot img{transform:scale(1.07)}
+.fd-work .cap{display:flex;gap:.8rem;align-items:baseline}
+.fd-work .cap i{font:400 1.8rem/1 var(--f-serif);color:var(--sun)}
+.fd-work .cap b{display:block;font:700 .95rem var(--f-card)}
+.fd-work .cap small{display:block;color:var(--muted);font-size:.8rem}
+.fd-split{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,6vw,96px);align-items:start}
+.fd-split>div{min-width:0}
+.fd-about{display:grid;gap:1.1rem;color:var(--muted)}
+.fd-state{font:400 clamp(1.6rem,3vw,2.2rem)/1.2 var(--f-serif);color:var(--ink);border-top:1px solid var(--line);padding-top:1.4rem;text-wrap:balance}
+.fd-state em{color:var(--blue)}
+.fd-list{list-style:none;margin:0;padding:0}
+.fd-list li{display:flex;gap:1.1rem;padding:1.15rem 0;border-bottom:1px solid var(--line)}
+.fd-list li:first-child{border-top:1px solid var(--line)}
+.fd-list .ic{width:44px;height:44px;flex:none;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center}
+.fd-list .ic svg{width:20px;height:20px}
+.fd-list h3{font:700 .95rem/1.3 var(--f-card);text-transform:uppercase;letter-spacing:.02em}
+.fd-list p{color:var(--muted);font-size:.88rem;margin-top:.2rem}
+.fd-band{margin-top:clamp(64px,9vw,112px);background:var(--ink);color:#fff;border-radius:30px;padding:clamp(28px,4.5vw,48px);display:flex;justify-content:space-between;align-items:center;gap:1.6rem;flex-wrap:wrap}
+.fd-band h2{font:400 clamp(2rem,4vw,3rem)/1.05 var(--f-serif);letter-spacing:-.01em;max-width:18ch}
+.fd-band h2 em{color:var(--sun)}
+.fd-band p{font-family:var(--f-mono);font-size:.82rem;color:#b6b9c1;margin-top:.7rem}
+.fd-band .btn{background:#fff;color:#0d0f14}
+.fd-band .btn.line{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6)}
+nav.links a.on,.mobile-nav a.on{color:var(--ink);font-weight:600}
+@media (max-width:820px){
+  .fd-hero,.fd-split{grid-template-columns:1fr}
+  .fd-photo{order:0;width:min(78%,420px);justify-self:center;margin:4% 0 0}
+  .fd-copy{order:0;padding-top:1.6rem}
+  .fd-badge{width:92px;height:92px;right:-8%}
+  .fd-dots{display:none}
+  .fd-pin{right:-6%;bottom:0}
+  .fd-strip,.fd-works{grid-template-columns:1fr 1fr}
+  .fd-strip{row-gap:20px}
+  .fd-strip>div{padding:0 14px;gap:.6rem}
+  .fd-strip>div:nth-child(3){border-left:0}
+  .fd-strip svg{width:24px;height:24px}
+}
+@media (max-width:430px){.fd-strip{grid-template-columns:1fr}.fd-strip>div+div{border-left:0;border-top:1px solid #dcdee3;padding-top:18px}}
+/* founder page: photo spiral */
+.sp-stage{position:relative;height:clamp(440px,82vh,680px);overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(transparent,#000 8%,#000 92%,transparent);cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.sp-stage.drag{cursor:grabbing}
+.sp-path{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none;color:var(--ink)}
+.sp-path path#spHelix{fill:none;stroke:var(--sun);stroke-width:2.6;stroke-dasharray:3 9;stroke-linecap:round}
+.sp-card{position:absolute;left:50%;top:50%;padding:7px;border:0;border-radius:20px;background:#fff;box-shadow:0 0 0 1px var(--line),0 24px 40px -20px rgba(13,15,20,.45);cursor:pointer;will-change:transform}
+.sp-card img{display:block;width:100%;height:100%;border-radius:14px;pointer-events:none}
+.sp-card::after{content:"";position:absolute;inset:0;border-radius:inherit;background:#fff;opacity:var(--veil,0);pointer-events:none}
+.sp-card.on{box-shadow:0 0 0 3px var(--sun),0 34px 54px -22px rgba(13,15,20,.55);cursor:zoom-in}
+@media (max-width:820px){
+  .sp-stage{height:clamp(370px,54vh,460px);margin:0 -10px}
+  .sp-card{padding:5px;border-radius:15px}
+  .sp-card img{border-radius:11px}
+}
+.zoom{position:fixed;inset:0;z-index:80;background:rgba(13,15,20,.92);display:grid;grid-template-rows:minmax(0,1fr) auto;gap:14px;padding:calc(env(safe-area-inset-top,0px) + 64px) 16px calc(env(safe-area-inset-bottom,0px) + 18px)}
+.zoom[hidden]{display:none}
+.zoom img{width:100%;height:100%;min-height:0;object-fit:contain}
+.zoom .bar{display:flex;align-items:center;justify-content:center;gap:14px;color:#fff;text-align:center}
+.zoom .bar p{display:none;min-width:0;max-width:46ch;font:400 1.4rem/1.2 var(--f-serif)}
+.zoom button{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.45);background:transparent;color:#fff;font-size:1.1rem;cursor:pointer}
+.zoom .x{position:absolute;right:16px;top:calc(env(safe-area-inset-top,0px) + 12px)}
+@media (min-width:821px){.overlay{align-items:center;padding:24px}.panel{border-radius:28px}}
+@media (max-width:1000px){.stats,.tiles{grid-template-columns:repeat(2,1fr)}.f-grid{grid-template-columns:1fr 1fr}}
+@media (max-width:820px){
+  nav.links,.bar>.btn{display:none}
+  .menu-btn{display:inline-block}
+  .mobile-nav.open{display:grid;gap:.2rem;padding-bottom:1rem}
+  .mobile-nav a{padding:.7rem 0;text-decoration:none;border-top:1px solid var(--line);color:var(--ink)}
+  .feature,.faq,.contact,.stats-head{grid-template-columns:1fr}
+  .feature.rev .f-copy{order:0}
+  .stats-head p{justify-self:start}
+  .panel{grid-template-columns:1fr}
+  .p-stage{position:relative;top:0;aspect-ratio:4/3;margin:14px 14px 0}
+  .p-body{padding:1.4rem 20px 2rem}
+  .hero-tag{display:none}
+}
+@media (max-width:560px){
+  .stats,.tiles,.mods,.row2{grid-template-columns:1fr}
+  .f-grid{grid-template-columns:1fr}
+  .stat{gap:1.6rem}
+  dl div{grid-template-columns:1fr;gap:.2rem}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .lineup{overflow-x:auto}
+}
+</style>
+</head>
+<body>
+<header class="top" id="top">
+  <div class="wrap">
+    <div class="bar">
+      <a class="logo" href="#top" aria-label="Flykart.fpv home"><img class="l-light" src="img/logo.png" alt="Flykart.fpv"><img class="l-dark" src="img/logo-white.png" alt="" aria-hidden="true"></a>
+      <nav class="links" aria-label="Primary"><a href="#fleet">Fleet</a><a href="#compare">Compare</a><a href="#technology">Technology</a><a href="#rescue">Rescue</a><a href="#faq">FAQ</a><a href="#founder" data-founder>Founder</a></nav>
+      <a class="btn small" href="#contact">Enquire</a>
+      <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="mnav">Menu</button>
+    </div>
+    <nav class="mobile-nav" id="mnav" aria-label="Mobile"><a href="#fleet">Fleet</a><a href="#compare">Compare</a><a href="#technology">Technology</a><a href="#rescue">Rescue</a><a href="#faq">FAQ</a><a href="#founder" data-founder>Founder</a><a href="#contact">Enquire</a></nav>
+  </div>
+</header>
+
+<main id="home">
+<section class="ft" aria-labelledby="ftName">
+  <div class="wrap">
+    <div class="ft-card">
+      <div class="ft-photo"><span class="ft-disc"></span><img src="img/rishon-portrait.webp" alt="Rishon P S, founder and MD of Flykart.fpv" width="1200" height="1200"></div>
+      <div class="ft-head">
+        <span class="ft-hi">Meet the founder</span>
+        <h2 id="ftName">Rishon P&nbsp;S</h2>
+        <span class="ft-role">Founder &amp; MD of Flykart.fpv</span>
+      </div>
+      <div class="ft-body">
+        
+        <a class="btn" href="#founder">Know more <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="hero">
+  <div class="wrap">
+    <span class="eyebrow">Official drone catalogue · 2026</span>
+    <h1>Fly <span class="serif">further.</span> Carry more.</h1>
+    <p class="lead">Flykart.fpv lists FPV kits and industrial drone platforms, from a 2.5-inch cinewhoop to a 30 kg heavy-lift hexacopter. Every model comes with its full specification sheet.</p>
+    <div class="cta"><a class="btn" href="#fleet">Explore the fleet <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+    <div class="hero-stage">
+      <img src="img/mark4.webp" alt="Mark4 V2 10-inch FPV drone seen from above" width="1000" height="1003">
+      <span class="hero-tag t1">Mark4 V2 · <b>10-inch</b></span>
+      <span class="hero-tag t2">6S–8S · <b>17–19 min</b></span>
+      <span class="hero-tag t3">ELRS · <b>2.5 W VTX</b></span>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <p>Fifteen platforms in one lineup <span class="ico"><svg viewBox="0 0 64 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="32" cy="18" r="4"/><path d="M28 14 16 6M36 14l12-8M28 22 16 30M36 22l12 8"/><circle cx="12" cy="4" r="3.5"/><circle cx="52" cy="4" r="3.5"/><circle cx="12" cy="32" r="3.5"/><circle cx="52" cy="32" r="3.5"/></svg></span> from pocket-sized <span class="serif">FPV kits</span> to industrial aircraft that lift 30 kg.</p>
+  </div>
+</section>
+
+<div class="wrap">
+  <article class="feature">
+    <div class="f-copy">
+      <span class="eyebrow">FA35-A · 3.5-inch kit</span>
+      <h2>Compact, fast and easy to carry.</h2>
+      <p>A ducted 3.5-inch build with 2004 3000KV motors and a 1500 TVL camera. It reaches 120–140 km/h and flies 12–15 minutes on an 850–1500 mAh pack.</p>
+      <ul class="f-points"><li>800 mW or 1.2 W VTX</li><li>AIO 40A or F405 60A</li><li>915 MHz or 2.4 GHz</li></ul>
+      <button class="btn small" data-open="fa35">View specifications</button>
+    </div>
+    <div class="hex" data-ghost="FA35"><img src="img/fa35.webp" alt="FA35-A 3.5-inch ducted FPV drone" loading="lazy"></div>
+  </article>
+
+  <article class="feature rev">
+    <div class="f-copy">
+      <span class="eyebrow">FA15-A · 15-inch heavy-lift</span>
+      <h2>Rated for 7 kg, flying 25 minutes.</h2>
+      <p>A 647 mm wheelbase with EM4215 380KV motors and a 110A 4-in-1 ESC. The airframe weighs 2,080 g and takes off at up to 13 kg on an 8S 16000 mAh battery.</p>
+      <ul class="f-points"><li>Max load 8 kg</li><li>130 km/h</li><li>ELRS 915 / 2.4G</li></ul>
+      <button class="btn small" data-open="fa15">View specifications</button>
+    </div>
+    <div class="hex" data-ghost="FA15"><img src="img/fa15.webp" alt="FA15-A 15-inch heavy-lift FPV drone" loading="lazy"></div>
+  </article>
+</div>
+
+<div class="wrap">
+  <div class="stats-head">
+    <h2>Built to a spec sheet, not a slogan.</h2>
+    <p>Every figure below comes straight from the published specifications of the lineup.</p>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k"><span>Platforms</span><span>01</span></div><div><div class="v">15</div><div class="d">FPV kits, heavy-lift builds and industrial aircraft.</div></div></div>
+    <div class="stat"><div class="k"><span>Top speed</span><span>FPV</span></div><div><div class="v">160<small>km/h</small></div><div class="d">FA7-A and FA10-A, rated by the spec sheet.</div></div></div>
+    <div class="stat"><div class="k"><span>Max payload</span><span>F1800-Pro</span></div><div><div class="v">30<small>kg</small></div><div class="d">Hexacopter with dual 40000 mAh batteries.</div></div></div>
+    <div class="stat"><div class="k"><span>Endurance</span><span>F series</span></div><div><div class="v">70<small>min</small></div><div class="d">Airborne time on the F1800 and F1800-Pro.</div></div></div>
+  </div>
+</div>
+
+<section class="block" id="fleet">
+  <div class="wrap">
+    <div class="sec-head"><div style="display:grid;gap:1rem"><span class="eyebrow">The fleet</span><h2>All drones.<br><span class="serif">One catalogue.</span></h2></div><p>Filter by class, then open any model for its full specifications.</p></div>
+    <div class="chips" id="chips" role="group" aria-label="Filter drones"></div>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<section class="lineup" aria-label="Lineup">
+  <div class="wrap"><span class="eyebrow">The full lineup</span></div>
+  <div class="track" id="track"></div>
+</section>
+
+<section class="block" id="compare">
+  <div class="wrap">
+    <div class="sec-head"><div style="display:grid;gap:1rem"><span class="eyebrow">Compare</span><h2>Side by side.</h2></div><p>Select a row to open that model's full sheet. Scroll sideways on small screens.</p></div>
+    <div class="table-wrap"><table><thead><tr><th>Model</th><th>Class</th><th>Top speed</th><th>Payload</th><th>Flight time</th><th>Control</th></tr></thead><tbody id="tbody"></tbody></table></div>
+    <p class="note">Figures are indicative and depend on battery, payload and flying style. Marked "est." where the spec sheet estimates them.</p>
+  </div>
+</section>
+
+<section class="block" id="technology">
+  <div class="wrap">
+    <div class="sec-head"><div style="display:grid;gap:1rem"><span class="eyebrow">Technology</span><h2>What sits inside <span class="serif">every airframe.</span></h2></div><p>The same building blocks run from the smallest kit to the largest hexacopter.</p></div>
+    <div class="tiles">
+      <div class="tile"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 12a10 10 0 0 1 14 0M8 15a6 6 0 0 1 8 0"/><circle cx="12" cy="18.5" r="1.2"/></svg></div><h3>Control and video links</h3><p>ELRS receivers on 915 MHz or 2.4 GHz, with 5.8 GHz video transmitters from 400 mW up to 4 W.</p></div>
+      <div class="tile"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg></div><h3>Power systems</h3><p>4-in-1 ESCs from 40 A to 110 A, 6S to 12S batteries, and integrated FOC powertrains on the D and F series.</p></div>
+      <div class="tile"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 4v3M12 17v3M4 12h3M17 12h3"/><circle cx="12" cy="12" r="1.6"/></svg></div><h3>Navigation and imaging</h3><p>GPS, GLONASS, BDS and Galileo. Hover accuracy of ±0.5 m vertical and ±1 m horizontal, with 4K cameras and 10× or 30× zoom.</p></div>
+      <div class="tile"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg></div><h3>Built for the field</h3><p>Handheld stations rated IP54 with a 2000 cd/m² screen. Aircraft work from -20 °C to 50 °C and shrug off medium rain.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="rescue" id="rescue">
+  <div class="wrap">
+    <article class="feature rev">
+      <div class="f-copy">
+        <span class="eyebrow">F1800-05 · Emergency rescue</span>
+        <h2>Multi-purpose rescue and <span class="serif">firefighting support.</span></h2>
+        <p>A six-axis powertrain carries up to 20 kg for as long as 65 minutes unloaded. It has a 100 m lidar range and a 10 km control link, and it takes modular rescue payloads.</p>
+        <div class="mods">
+          <div class="mod"><b>Lifebuoy module</b><span>Water rescue drop</span></div>
+          <div class="mod"><b>Lighting module</b><span>20,000 lm · 500 W LED</span></div>
+          <div class="mod"><b>Air shouter</b><span>130 dB · 1.2 km range</span></div>
+          <div class="mod"><b>Transport box</b><span>Up to 20 kg</span></div>
+        </div>
+        <button class="btn small" data-open="f1800fire">View specifications</button>
+      </div>
+      <div class="hex" data-ghost="F1800"><img src="img/f1800fire.webp" alt="F1800-05 rescue hexacopter" loading="lazy"></div>
+    </article>
+  </div>
+</section>
+
+<section class="block" id="faq">
+  <div class="wrap faq">
+    <div style="display:grid;gap:1rem;align-content:start"><span class="eyebrow">Questions</span><h2>Everything you need to know about the fleet.</h2></div>
+    <div>
+      <details open><summary>Which model suits a first build?</summary><p>The FA25-A (2.5-inch) and FA35-A (3.5-inch) are the compact kits. They are light, easy to carry and fly for 9 to 15 minutes on small batteries.</p></details>
+      <details><summary>What control link do the FPV kits use?</summary><p>The kits take an ELRS receiver on 915 MHz or 2.4 GHz. The 7-inch and larger models list ELRS 915 and a 5.8 GHz video transmitter up to 4 W.</p></details>
+      <details><summary>How much can the larger drones carry?</summary><p>The FA13-A is rated for 6 kg and the FA15-A for 7 kg. The industrial platforms go from 5 kg on the D900 to 30 kg on the F1800-Pro.</p></details>
+      <details><summary>How long can they fly?</summary><p>FPV kits fly from 9 to 25 minutes depending on size and battery. The D and F series platforms list 60 to 70 minutes airborne, and the F1800-05 rescue drone lists up to 65 minutes unloaded.</p></details>
+      <details><summary>How do I get pricing and availability?</summary><p>Prices are not listed on this site. Send an enquiry with the model you want and we will reply with availability and a quote.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="contact">
+  <div class="wrap">
+    <div class="contact">
+      <div class="side">
+        <span class="eyebrow">Enquire</span>
+        <h2>Tell us what you want to <span class="serif">fly.</span></h2>
+        <p>Pick a model, add a note, and your enquiry is written out ready to send on WhatsApp or to copy anywhere.</p>
+        <div class="copyline"><span id="waShow">WhatsApp: +91 90370 09229</span><button class="btn small ghost" type="button" id="copyNum">Copy number</button></div>
+      </div>
+      <div>
+        <form id="enq" novalidate>
+          <div class="row2">
+            <label for="fName">Your name<input id="fName" autocomplete="name" placeholder="Full name"></label>
+            <label for="fWhere">City or country<input id="fWhere" autocomplete="address-level2" placeholder="Where are you based?"></label>
+          </div>
+          <label for="fModel">Model<select id="fModel"></select></label>
+          <label for="fMsg">Message<textarea id="fMsg" placeholder="Quantity, use case, anything else you need to know."></textarea></label>
+          <button class="btn" type="submit">Write my enquiry</button>
+        </form>
+        <div class="ready" id="ready" hidden>
+          <strong>Your enquiry is ready</strong>
+          <pre id="readyText"></pre>
+          <div class="acts"><a class="btn small" id="waLink" target="_blank" rel="noopener">Open WhatsApp</a><button class="btn small ghost" type="button" id="copyMsg">Copy message</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<main id="founder" class="fd" hidden>
+  <div class="wrap">
+    <a class="fd-back" href="#top">← Back to home</a>
+    <div class="fd-mast"><b aria-hidden="true">✳</b><span>Founder · Flykart.fpv</span><i></i><span>Kerala, India</span></div>
+    <svg class="fd-word" viewBox="0 0 1000 290" aria-hidden="true"><text x="0" y="282" textLength="1000" lengthAdjust="spacingAndGlyphs">FOUNDER</text></svg>
+
+    <section class="fd-hero">
+      <figure class="fd-photo">
+        <div class="fd-ring"></div><div class="fd-disc"></div><div class="fd-dots"></div>
+        <img src="img/rishon-portrait.webp" alt="Rishon P S, founder and MD of Flykart.fpv, at the TiE Young Entrepreneurs Global Summit 2026" width="1200" height="1200">
+        <svg class="fd-badge" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="fdc" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"/></defs><text><textPath href="#fdc" textLength="272">Founder &amp; MD · Flykart.fpv ·</textPath></text><circle cx="60" cy="60" r="6" fill="#ff7a1a"/></svg>
+        <figcaption class="fd-pin"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Kerala</figcaption>
+      </figure>
+      <div class="fd-copy">
+        <span class="hi">Hello, I'm</span>
+        <h1 class="fd-name">Rishon P&nbsp;S</h1>
+        <span class="fd-role">Founder &amp; MD of Flykart.fpv</span>
+        <p class="fd-tag">Turning aerial technology into <em>a business.</em></p>
+        
+        <div class="fd-cta">
+          <a class="btn" href="#contact">Book a shoot or workshop</a>
+          <a class="btn line" href="https://www.instagram.com/rishon_p_s/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>Instagram</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="fd-strip">
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="5.5" r="3"/><circle cx="18.5" cy="5.5" r="3"/><circle cx="5.5" cy="18.5" r="3"/><circle cx="18.5" cy="18.5" r="3"/><path d="m8 8 8 8M16 8l-8 8"/></svg><span><b>Flykart.fpv</b><small>Founder &amp; MD</small></span></div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg><span><b>IEDC sessions</b><small>Speaker</small></span></div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><span><b>Huddle Global 2026</b><small>Featured</small></span></div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg><span><b>@rishon_p_s</b><small>Creator</small></span></div>
+    </div>
+
+    <section class="block">
+      <div class="fd-head"><h2>From the <span>fleet</span></h2><i></i><a href="#fleet">View all drones →</a></div>
+      <div class="fd-works">
+        <button class="fd-work" type="button" data-open="fa25"><span class="shot"><img src="img/fa25.webp" alt="" loading="lazy"></span><span class="cap"><i>01</i><span><b>FA25-A</b><small>2.5-inch kit</small></span></span></button>
+        <button class="fd-work" type="button" data-open="mark4"><span class="shot"><img src="img/mark4.webp" alt="" loading="lazy"></span><span class="cap"><i>02</i><span><b>Mark4 V2</b><small>10-inch FPV</small></span></span></button>
+        <button class="fd-work" type="button" data-open="fa15"><span class="shot"><img src="img/fa15.webp" alt="" loading="lazy"></span><span class="cap"><i>03</i><span><b>FA15-A</b><small>15-inch heavy-lift</small></span></span></button>
+        <button class="fd-work" type="button" data-open="f1800fire"><span class="shot"><img src="img/f1800fire.webp" alt="" loading="lazy"></span><span class="cap"><i>04</i><span><b>F1800-05</b><small>Rescue hexacopter</small></span></span></button>
+      </div>
+    </section>
+
+    <section class="block fd-split">
+      <div>
+        <div class="fd-head"><h2>Beyond <span>the cockpit</span></h2></div>
+        <div class="fd-about">
+          <p>Rishon P S is a Kerala-based entrepreneur and drone pilot who turns aerial technology into a business. As founder and MD of Flykart.fpv, he leads a team focused on cinematic FPV and DJI drone work, from dynamic shoots to hands-on workshops that introduce new pilots to the craft.</p>
+          <p>He is also an active voice in Kerala's startup and tech community. He has taken part in IEDC sessions and appeared at Huddle Global 2026, sharing a founder's view on building a technology-driven venture.</p>
+          <p class="fd-state">A pilot, creator and entrepreneur, pairing <em>cinematic aerial storytelling</em> with workshops and Kerala's startup ecosystem.</p>
+        </div>
+      </div>
+      <div>
+        <div class="fd-head"><h2>What <span>he does</span></h2></div>
+        <ul class="fd-list">
+          <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3"/></svg></span><div><h3>Cinematic FPV and DJI shoots</h3><p>Immersive aerial visuals, from dynamic FPV runs to steady DJI shots.</p></div></li>
+          <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9 12 4l10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg></span><div><h3>Drone workshops</h3><p>Training and hands-on learning across Kerala.</p></div></li>
+          <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><div><h3>Entrepreneurship</h3><p>Building Flykart.fpv as a drone-focused brand.</p></div></li>
+          <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16 14.5a5 5 0 0 1 6 4.5"/></svg></span><div><h3>Community</h3><p>Engaging with student and startup ecosystems through IEDC and industry events.</p></div></li>
+          <li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></span><div><h3>Mentoring</h3><p>Helping students turn their ideas into startups.</p></div></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="block spiral" aria-label="Achievements">
+      <div class="sp-stage" id="spStage" role="group" aria-label="Achievement photos in a moving spiral. Use the left and right arrow keys to turn it.">
+        <svg class="sp-path" id="spSvg" aria-hidden="true"><path id="spHelix" d="M0 0"/><g class="sp-drone"><path d="M-9-9L9 9M9-9L-9 9" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><g fill="#fff" stroke="currentColor" stroke-width="2"><circle cx="-10" cy="-10" r="5.5"/><circle cx="10" cy="-10" r="5.5"/><circle cx="-10" cy="10" r="5.5"/><circle cx="10" cy="10" r="5.5"/></g><rect x="-5.5" y="-5.5" width="11" height="11" rx="4" fill="currentColor"/><animateMotion dur="14s" repeatCount="indefinite"><mpath href="#spHelix"/></animateMotion></g></svg>
+          <button type="button" class="sp-card" style="--r:1.445" tabindex="0" aria-label="Memento from the Chief Minister for making a miniature jet engine"><img src="img/ach-honour.webp" width="1124" height="778" alt="A memento from the Chief Minister at a crowded public function" draggable="false"></button>
+          <button type="button" class="sp-card" style="--r:0.686" tabindex="0" aria-label="Pitching with a drone"><img src="img/ach-pitch.webp" width="938" height="1368" alt="Students pitching on stage with a drone on the table" draggable="false"></button>
+          <button type="button" class="sp-card" style="--r:1.506" tabindex="0" aria-label="The Global Summit crew"><img src="img/ach-summit.webp" width="1220" height="810" alt="Group of eight in front of the summit banner" draggable="false"></button>
+          <button type="button" class="sp-card" style="--r:1.430" tabindex="0" aria-label="On stage at the Superleague"><img src="img/ach-league.webp" width="1170" height="818" alt="Receiving a memento on stage" draggable="false"></button>
+          <button type="button" class="sp-card" style="--r:1.486" tabindex="0" aria-label="Three young founders"><img src="img/ach-founders.webp" width="1180" height="794" alt="Three young founders smiling together" draggable="false"></button>
+          <button type="button" class="sp-card" style="--r:1.614" tabindex="0" aria-label="A signing, a full room"><img src="img/ach-signing.webp" width="1170" height="725" alt="A large group with signed documents held up in the centre" draggable="false"></button>
+          <button type="button" class="sp-card" style="--r:1.003" tabindex="0" aria-label="Outside the college gate"><img src="img/ach-campus.webp" width="1182" height="1178" alt="Group outside Jawaharlal College of Engineering and Technology" draggable="false"></button>
+          <button type="button" class="sp-card" style="--r:1.524" tabindex="0" aria-label="With the TiE Kerala crowd"><img src="img/ach-tie-office.webp" width="960" height="630" alt="A large group at the TiE Kerala office" draggable="false"></button>
+      </div>
+    </section>
+
+    <div class="fd-band">
+      <div><h2>Let's create something <em>cinematic</em> together.</h2><p>Instagram · @rishon_p_s</p></div>
+      <div class="fd-cta"><a class="btn" href="#contact">Get in touch</a><a class="btn line" href="https://www.instagram.com/rishon_p_s/" target="_blank" rel="noopener">Message on Instagram</a></div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="f-grid">
+      <div style="display:grid;gap:1rem;align-content:start"><img src="img/logo.png" alt="Flykart.fpv"><p style="max-width:34ch">FPV kits and industrial drone platforms, with full specifications for every model.</p></div>
+      <div><h4>Explore</h4><ul><li><a href="#fleet">Fleet</a></li><li><a href="#compare">Compare</a></li><li><a href="#technology">Technology</a></li><li><a href="#rescue">Rescue</a></li></ul></div>
+      <div><h4>Help</h4><ul><li><a href="#faq">FAQ</a></li><li><a href="#contact">Enquire</a></li></ul></div>
+    </div>
+    <div class="f-bottom"><p>© 2026 Flykart.fpv. All rights reserved.</p><p>Specifications are indicative and may vary by configuration.</p></div>
+  </div>
+</footer>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="pTitle">
+    <button class="close" id="closeBtn" aria-label="Close specifications">✕</button>
+    <div class="p-stage"><img id="pImg" alt=""></div>
+    <div class="p-body">
+      <span class="eyebrow mono" id="pCode"></span>
+      <h2 id="pTitle"></h2>
+      <p class="tag" id="pTag"></p>
+      <div class="keys" id="pKeys"></div>
+      <dl id="pSpecs"></dl>
+      <div style="margin-top:1.6rem;display:flex;gap:.6rem;flex-wrap:wrap"><button class="btn small" id="pEnq">Enquire about this model</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="zoom" id="zoom" role="dialog" aria-modal="true" aria-label="Photo" hidden>
+  <button class="x" type="button" id="zClose" aria-label="Close photo">✕</button>
+  <img id="zImg" alt="">
+  <div class="bar"><button type="button" id="zPrev" aria-label="Previous photo">←</button><p id="zCap" aria-live="polite"></p><button type="button" id="zNext" aria-label="Next photo">→</button></div>
+</div>
+
+<script>
+/* Edit these two values to change the contact details used by the enquiry form. */
+var WHATSAPP = "919037009229";
+var WHATSAPP_LABEL = "+91 90370 09229";
+
+var CATS = {fpv:"FPV kits", heavy:"Heavy-lift FPV", industrial:"Industrial", rescue:"Rescue"};
+var FPVLINK = "ELRS 915 MHz / 2.4 GHz";
+var GS7 = "7-inch handheld · Android · HDMI/WLAN";
+var COMMON_ALT = ["Max altitude","5,000 m"];
+var CAM = ["Camera","HD 4K, 10× / 30× zoom"];
+var NAV = ["Positioning","GPS / GLONASS / BDS / Galileo"];
+var HOVER = ["Hover accuracy","±0.5 m vertical · ±1 m horizontal (GPS)"];
+
+var FLEET = [
+ {id:"fa25",name:"FA25-A",code:"2.5-inch kit",cat:"fpv",img:"fa25",tag:"The smallest in the lineup. Light, easy to carry and suited to emergency surveillance.",
+  speed:"100–120 km/h",load:"0.2–0.3 kg",time:"9–13 min",cls:"2.5-inch FPV kit",link:FPVLINK,
+  specs:[["Frame","2.5 inch"],["Motor","1404 · 4600KV"],["Stack","AIO 40A"],["Camera","1500 TVL · size 14"],["VTX","400 mW with antenna"],["Propellers","2.5 inch"],["Receiver","915 MHz or 2.4 GHz"],["Max speed","~100–120 km/h"],["Rated load","~0.2–0.3 kg (frame, electronics, battery)"],["Max take-off weight","~0.4–0.45 kg"],["Flight time","~9–13 min on 450–850 mAh"]]},
+ {id:"fa35",name:"FA35-A",code:"3.5-inch kit",cat:"fpv",img:"fa35",tag:"A ducted 3.5-inch build with a stronger stack and a choice of video power.",
+  speed:"120–140 km/h",load:"0.4–0.5 kg",time:"12–15 min",cls:"3.5-inch FPV kit",link:FPVLINK,
+  specs:[["Frame","3.5 inch"],["Motor","2004 · 3000KV"],["Stack","AIO 40A or F405 60A"],["Camera","1500 TVL · size 19"],["VTX","800 mW or 1.2 W with antenna"],["Propellers","3.5 inch"],["Receiver","915 MHz or 2.4 GHz"],["Max speed","~120–140 km/h"],["Rated load","~0.4–0.5 kg (frame, electronics, battery)"],["Max take-off weight","~0.6–0.7 kg"],["Flight time","~12–15 min on 850–1500 mAh, depending on load and flying style"]]},
+ {id:"fa7",name:"FA7-A",code:"7-inch",cat:"fpv",img:"fa7",tag:"A 320 mm wheelbase that reaches 160 km/h and carries up to 2.5 kg.",
+  speed:"160 km/h",load:"1.5 kg rated",time:"13–15 min",cls:"7-inch FPV",link:"ELRS 915",
+  specs:[["Frame","7 inch · wheelbase 320 mm"],["Flight controller","F405"],["ESC","50A 4-in-1, 2–6S"],["VTX","5.8 GHz · 2.0 W"],["Antenna","5.8 GHz · 151 mm · 3.5 dBi"],["Camera","1200 TVL"],["Motors","EM2810 · 1350KV"],["Propellers","HQ7537"],["Receiver","ELRS 915"],["Max speed","160 km/h"],["Rated load","1.5 kg"],["Max load","2.5 kg"],["Max take-off weight","3.3 kg"],["Battery","6S 5200 mAh 50C, XT60"],["Flight time","~13 min on 5200 mAh · ~15 min on 8000 mAh (rated load)"]]},
+ {id:"fa10",name:"FA10-A",code:"10-inch",cat:"fpv",img:"fa10",tag:"A 400 mm wheelbase with HQ1053 props. Rated for 3 kg and flies up to 17 minutes.",
+  speed:"160 km/h",load:"3.0 kg rated",time:"14–17 min",cls:"10-inch FPV",link:"ELRS 915",
+  specs:[["Frame","10 inch · wheelbase 400 mm"],["Flight controller","F405"],["ESC","60A 4-in-1, 6S"],["VTX","5.8 GHz · 2.0 W"],["Antenna","5.8 GHz · 151 mm · 3.5 dBi"],["Camera","1200 TVL"],["Motors","EM3115 · 900KV"],["Propellers","HQ1053"],["Receiver","ELRS 915"],["Max speed","160 km/h"],["Rated load","3.0 kg"],["Max load","4.5 kg"],["Max take-off weight","6.0 kg"],["Battery","6S 8000 mAh 50C, XT60"],["Flight time","~14 min on 8000 mAh · ~17 min on 10000 mAh (rated load)"]]},
+ {id:"mark4",name:"Mark4 V2",code:"10-inch · FA10-A",cat:"fpv",img:"mark4",tag:"A long-range 10-inch frame with a 2.5 W video transmitter and 17–19 minutes of flight.",
+  speed:"100–120 km/h est.",load:"5–6 kg MTOW",time:"17–19 min",cls:"10-inch FPV",link:"ELRS 915 MHz / 2.4 GHz",
+  specs:[["Frame","10 inch Mark4 V2"],["Stack","F405 FC + 60A 4-in-1 ESC"],["Motors","Brushless 3115 · 900KV × 4"],["Receiver","ELRS 2.4 GHz or 915 MHz (single)"],["Camera","FPV camera"],["Propellers","3-bladed × 4"],["VTX","2.5 W · 5.8 GHz"],["Antenna","Included"],["Battery","6S–8S LiPo · 4000–6000 mAh · XT60/XT90"],["Max take-off weight","~5–6 kg (depends on battery and payload)"],["Max speed","~100–120 km/h (estimated)"],["Flight time","~17–19 min (depends on battery and payload)"]]},
+ {id:"6x15",name:"6X15-A",code:"6-axis 15-inch",cat:"heavy",img:"6x15",tag:"A six-motor 15-inch frame that lifts off at up to 15 kg.",
+  speed:"80–100 km/h est.",load:"12–15 kg MTOW",time:"12–20 min",cls:"6-axis heavy-lift FPV",link:"ELRS 915 MHz / 2.4 GHz",
+  specs:[["Frame","15 inch, 6-axis"],["Stack","F722 FC + 110A 4-in-1 ESC"],["Motors","Brushless 4218 · 360KV × 6"],["Receiver","ELRS 915 MHz or 2.4 GHz (optional)"],["Propellers","15 inch × 6"],["Camera","1500 TVL FPV"],["VTX","4 W · 5.8 GHz with antenna"],["Battery","6S–12S LiPo · 8000–12000 mAh · XT90"],["Max take-off weight","~12–15 kg (depends on battery and payload)"],["Max speed","~80–100 km/h (estimated)"],["Flight time","~12–20 min (depends on payload and battery)"]]},
+ {id:"fa13",name:"FA13-A",code:"13-inch",cat:"heavy",img:"fa13",tag:"A 593 mm wheelbase, rated for 6 kg and 19 minutes with payload.",
+  speed:"140 km/h",load:"6.0 kg rated",time:"19 min",cls:"13-inch heavy-lift FPV",link:"ELRS 915 / 2.4G",
+  specs:[["Frame","13 inch · wheelbase 593 mm"],["Flight controller","F405"],["ESC","90A 4-in-1, 8S"],["VTX","5.8 GHz · 2.0 W"],["Antenna","5.8 GHz · 151 mm · 3.5 dBi"],["Camera","1200 TVL"],["Motors","EM4214 · 400KV"],["Propellers","HQ1310"],["Receiver","ELRS 915 / 2.4G"],["Drone weight","1,980 g"],["Max speed","140 km/h"],["Rated load","6.0 kg"],["Max load","7.0 kg"],["Max take-off weight","11.3 kg"],["Battery","8S 16000 mAh"],["Flight time","19 min at rated payload, 16000 mAh"]]},
+ {id:"fa15",name:"FA15-A",code:"15-inch",cat:"heavy",img:"fa15",tag:"The longest-flying FPV build here: about 25 minutes at rated payload.",
+  speed:"130 km/h",load:"7.0 kg rated",time:"25 min",cls:"15-inch heavy-lift FPV",link:"ELRS 915 / 2.4G",
+  specs:[["Frame","15 inch · wheelbase 647 mm"],["Flight controller","F405"],["ESC","110A 4-in-1, 8S"],["VTX","5.8 GHz · 2.0 W"],["Antenna","5.8 GHz · 151 mm · 3.5 dBi"],["Camera","1200 TVL"],["Motors","EM4215 · 380KV"],["Propellers","HQ1507"],["Receiver","ELRS 915 / 2.4G"],["Drone weight","2,080 g"],["Max speed","130 km/h"],["Rated load","7.0 kg"],["Max load","8.0 kg"],["Max take-off weight","13.0 kg"],["Battery","8S 16000 mAh"],["Flight time","~25 min at rated payload, 16000 mAh"]]},
+ {id:"d900",name:"D900",code:"Quadcopter · 900 mm",cat:"industrial",img:"d900",tag:"A foldable 900 mm quadcopter that carries 5 kg for an hour.",
+  speed:"72 km/h",load:"5 kg",time:"60 min",cls:"Industrial quadcopter",link:"10 km",
+  specs:[["Size, unfolded","1000 × 1000 × 540 mm"],["Size, folded","400 × 400 × 400 mm"],["Wheelbase","900 mm"],["Material","Aircraft aluminium alloy, carbon fibre"],["Empty weight","6 kg (without battery)"],["Max load","5 kg"],["Max speed","20 m/s (windless)"],["Max wind speed","12 m/s"],["Airborne time","60 min"],["Control distance","10 km (open, no interference)"],COMMON_ALT,HOVER,NAV,["Camera","HD 4K, 10× zoom"],["Powertrain","20-inch paddle · 6-series brushless · FOC ESC 60A"],["Working temperature","-20 °C to 60 °C"],["Ground station",GS7+" · IP54 · 20 h"]]},
+ {id:"d1200",name:"D1200",code:"Quadcopter · 1200 mm",cat:"industrial",img:"d1200",tag:"A 10 kg-class quadcopter with a 30000 mAh battery and a body you can rinse with water.",
+  speed:"72 km/h",load:"10 kg",time:"60 min",cls:"Industrial quadcopter",link:"10 km",
+  specs:[["Size, unfolded","1380 × 1380 × 650 mm"],["Size, folded","600 × 600 × 650 mm"],["Wheelbase","1200 mm"],["Material","Aircraft aluminium alloy, carbon fibre"],["Empty weight","10 kg (without battery)"],["Max load","10 kg"],["Max speed","20 m/s (windless)"],["Wind resistance","Level 7"],["Airborne time","60 min"],["Control distance","10 km (open, no interference)"],COMMON_ALT,HOVER,NAV,CAM,["Powertrain","Integrated FOC"],["Working temperature","-20 °C to 50 °C"],["Waterproofing","Medium rain · body can be flushed with water"],["Battery","30000 mAh"],["Ground station",GS7+" · 2.4 GHz"]]},
+ {id:"d1800",name:"D1800",code:"Quadcopter · 1800 mm",cat:"industrial",img:"d1800",tag:"The big quadcopter: 20 kg of payload on a 40000 mAh battery.",
+  speed:"72 km/h",load:"20 kg",time:"60 min",cls:"Industrial quadcopter",link:"10 km",
+  specs:[["Size, unfolded","1800 × 1800 × 800 mm"],["Size, folded","650 × 700 × 800 mm"],["Wheelbase","1650 mm"],["Material","Aircraft aluminium alloy, carbon fibre"],["Empty weight","14 kg"],["Max load","20 kg"],["Max speed","20 m/s (windless)"],["Wind resistance","Level 7"],["Airborne time","60 min"],["Control distance","10 km (open, no interference)"],COMMON_ALT,HOVER,NAV,CAM,["Powertrain","Integrated FOC"],["Working temperature","-20 °C to 50 °C"],["Waterproofing","Medium rain · body can be flushed with water"],["Battery","40000 mAh"],["Ground station",GS7+" · 2.4 / 5.8 GHz dual band · IP54"]]},
+ {id:"f1200",name:"F1200",code:"Hexacopter · 1200 mm",cat:"industrial",img:"f1200",tag:"A six-arm platform that flies 30 to 70 minutes depending on load.",
+  speed:"72 km/h",load:"10 kg",time:"30–70 min",cls:"Industrial hexacopter",link:"10 km",
+  specs:[["Size, unfolded","1300 × 1300 × 750 mm"],["Size, folded","500 × 500 × 750 mm"],["Wheelbase","1300 mm"],["Material","Aircraft aluminium alloy, carbon fibre"],["Body weight","8 kg"],["Max load","10 kg"],["Max speed","20 m/s (windless)"],["Max wind speed","12 m/s"],["Flight time","30–70 min"],["Control distance","10 km (open, no interference)"],COMMON_ALT,HOVER,NAV,CAM,["Powertrain","Integrated FOC"],["Working temperature","-20 °C to 50 °C"],["Waterproofing","Medium rain · body can be flushed with water"],["Battery","30000 mAh"],["Ground station",GS7+" · 2.4 / 5.8 GHz dual band · IP54"]]},
+ {id:"f1800",name:"F1800",code:"Hexacopter · 1800 mm",cat:"industrial",img:"f1800",tag:"A 1760 mm wheelbase hexacopter rated for 20 kg and 70 minutes in the air.",
+  speed:"72 km/h",load:"20 kg",time:"70 min",cls:"Industrial hexacopter",link:"10 km",
+  specs:[["Size, unfolded","1800 × 1800 × 800 mm"],["Size, folded","800 × 800 × 800 mm"],["Wheelbase","1760 mm"],["Material","Aircraft aluminium alloy, carbon fibre"],["Empty weight","15 kg"],["Max load","20 kg"],["Max speed","20 m/s (windless)"],["Wind resistance","Level 7"],["Airborne time","70 min"],["Control distance","10 km (open, no interference)"],COMMON_ALT,HOVER,NAV,CAM,["Powertrain","Integrated FOC"],["Working temperature","-20 °C to 50 °C"],["Waterproofing","Medium rain · body can be flushed with water"],["Battery","40000 mAh"]]},
+ {id:"f1800pro",name:"F1800-Pro",code:"Hexacopter · 1800 mm",cat:"industrial",img:"f1800pro",tag:"The flagship. A 30 kg payload, 70 minutes of flight and dual 40000 mAh batteries.",
+  speed:"72 km/h",load:"30 kg",time:"70 min",cls:"Industrial hexacopter",link:"10 km",
+  specs:[["Size, unfolded","2000 × 2000 × 850 mm"],["Size, folded","850 × 800 × 800 mm"],["Wheelbase","1800 mm"],["Material","Aircraft aluminium alloy, carbon fibre"],["Empty weight","18 kg"],["Max load","30 kg"],["Max speed","20 m/s (windless)"],["Wind resistance","Level 7"],["Airborne time","70 min"],["Control distance","10 km (open, no interference)"],COMMON_ALT,HOVER,NAV,CAM,["Powertrain","Integrated FOC"],["Working temperature","-20 °C to 50 °C"],["Waterproofing","Medium rain · body can be flushed with water"],["Battery","40000 mAh × 2"]]},
+ {id:"f1800fire",name:"F1800-05",code:"Rescue · firefighting",cat:"rescue",img:"f1800fire",tag:"A multi-purpose emergency rescue and firefighting drone with modular payloads.",
+  speed:"54 km/h",load:"20 kg",time:"Up to 65 min",cls:"Rescue hexacopter",link:"10 km",
+  specs:[["Motor wheelbase","1800 mm (symmetrical)"],["Propellers","34 × 11.2 inch · 160 g each"],["Powertrain","Six-axis"],["Empty weight","16 kg (without battery)"],["Max load","20 kg"],["Max horizontal speed","15 m/s"],["Max rise speed","5 m/s"],["Max descent speed","3 m/s"],["Max wind speed","10 m/s"],["Max altitude","5,000 m"],["Lidar range","100 m"],["Flight time","Up to 65 min unloaded · about 50 min battery life with load"],["Control distance","10 km"],["Operating temperature","-10 °C to +40 °C"],["Payload modules","Lifebuoy · lighting (20,000 lm) · air shouter (130 dB) · emergency transport box (to 20 kg)"],["Remote screen","7 inch · 2048 × 1536 · 2000 cd/m²"],["Remote system","Android 5.1 · 4 GB RAM · 16 GB ROM · 2.4 / 5.8 GHz"],["Remote battery","7.4 V 9000 mAh LiPo 2S · microSD to 64 GB"]]}
+];
+
+function $(id){return document.getElementById(id)}
+function el(h){var t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild}
+function byId(id){return FLEET.filter(function(d){return d.id===id})[0]}
+
+var SV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">';
+var ICO={
+  speed:SV+'<path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/><circle cx="12" cy="16" r="1.2"/></svg>',
+  load:SV+'<path d="M12 3 3 7.5 12 12l9-4.5z"/><path d="M3 7.5v9L12 21l9-4.5v-9"/><path d="M12 12v9"/></svg>',
+  time:SV+'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5"/></svg>'
+};
+/* chips + grid */
+var active="all";
+function renderChips(){
+  var host=$('chips'); host.innerHTML='';
+  var list=[["all","All"]].concat(Object.keys(CATS).map(function(k){return [k,CATS[k]]}));
+  list.forEach(function(c){
+    var n=c[0]==="all"?FLEET.length:FLEET.filter(function(d){return d.cat===c[0]}).length;
+    var b=el('<button class="chip" type="button" aria-pressed="'+(active===c[0])+'">'+c[1]+'<span class="n">'+n+'</span></button>');
+    b.onclick=function(){active=c[0];renderChips();renderGrid()};
+    host.appendChild(b);
+  });
+}
+function renderGrid(){
+  var host=$('grid'); host.innerHTML='';
+  FLEET.filter(function(d){return active==="all"||d.cat===active}).forEach(function(d){
+    var ghost=d.name.split(/[- ]/)[0].toUpperCase();
+    var c=el('<article class="pcard"><div class="pc-main"><span class="pc-ghost" aria-hidden="true">'+ghost+'</span><div class="pc-top"><span class="pill">'+CATS[d.cat]+'</span><span class="pc-code">'+d.code+'</span></div><img class="pc-img" src="img/'+d.img+'.webp" alt="'+d.name+' drone" loading="lazy"><div class="pc-foot"><div class="pc-name"><h3>'+d.name+'</h3><p>'+d.tag+'</p></div><button class="btn" type="button">View specs</button></div></div><div class="pc-stats"><div>'+ICO.speed+'<span><small>Top speed</small><b>'+d.speed+'</b></span></div><div>'+ICO.load+'<span><small>Payload</small><b>'+d.load+'</b></span></div><div>'+ICO.time+'<span><small>Flight</small><b>'+d.time+'</b></span></div></div></article>');
+    c.querySelector('button').onclick=function(){openModal(d.id)};
+    host.appendChild(c);
+  });
+}
+
+/* lineup marquee */
+(function(){
+  var imgs=FLEET.map(function(d){return '<img src="img/'+d.img+'.webp" alt="" aria-hidden="true" loading="lazy">'}).join('');
+  $('track').innerHTML=imgs+imgs;
+})();
+
+/* compare table */
+(function(){
+  $('tbody').innerHTML=FLEET.map(function(d){
+    return '<tr data-id="'+d.id+'" tabindex="0"><td><span class="name"><img src="img/'+d.img+'.webp" alt="">'+d.name+'</span></td><td>'+d.cls+'</td><td class="m">'+d.speed+'</td><td class="m">'+d.load+'</td><td class="m">'+d.time+'</td><td class="m">'+d.link+'</td></tr>';
+  }).join('');
+  Array.prototype.forEach.call($('tbody').querySelectorAll('tr'),function(r){
+    r.onclick=function(){openModal(r.dataset.id)};
+    r.onkeydown=function(e){if(e.key==='Enter'){openModal(r.dataset.id)}};
+  });
+})();
+
+/* modal */
+var lastFocus=null,currentId=null;
+function openModal(id){
+  var d=byId(id); if(!d)return; currentId=id; lastFocus=document.activeElement;
+  $('pImg').src='img/'+d.img+'.webp'; $('pImg').alt=d.name+' drone';
+  $('pCode').textContent=d.code; $('pTitle').textContent=d.name; $('pTag').textContent=d.tag;
+  $('pKeys').innerHTML='<div><span>Top speed</span><b>'+d.speed+'</b></div><div><span>Load</span><b>'+d.load+'</b></div><div><span>Flight</span><b>'+d.time+'</b></div>';
+  $('pSpecs').innerHTML=d.specs.map(function(s){return '<div><dt>'+s[0]+'</dt><dd>'+s[1]+'</dd></div>'}).join('');
+  $('overlay').hidden=false; document.body.style.overflow='hidden';
+  $('closeBtn').focus();
+}
+function closeModal(){
+  $('overlay').hidden=true; document.body.style.overflow='';
+  if(lastFocus&&lastFocus.focus)lastFocus.focus();
+}
+$('closeBtn').onclick=closeModal;
+$('overlay').addEventListener('click',function(e){if(e.target===$('overlay'))closeModal()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('overlay').hidden)closeModal()});
+Array.prototype.forEach.call(document.querySelectorAll('[data-open]'),function(b){b.onclick=function(){openModal(b.dataset.open)}});
+$('pEnq').onclick=function(){
+  var id=currentId; closeModal(); $('fModel').value=id;
+  $('contact').scrollIntoView({behavior:'smooth'});
+};
+
+/* header + menu */
+var hdr=document.querySelector('header.top');
+window.addEventListener('scroll',function(){hdr.classList.toggle('scrolled',window.scrollY>8)},{passive:true});
+$('menuBtn').onclick=function(){
+  var m=$('mnav'); var open=m.classList.toggle('open'); this.setAttribute('aria-expanded',open);
+};
+Array.prototype.forEach.call($('mnav').querySelectorAll('a'),function(a){a.onclick=function(){$('mnav').classList.remove('open');$('menuBtn').setAttribute('aria-expanded',false)}});
+
+/* enquiry */
+$('fModel').innerHTML='<option value="">Not sure yet</option>'+FLEET.map(function(d){return '<option value="'+d.id+'">'+d.name+' · '+d.code+'</option>'}).join('');
+function copyText(t,btn){
+  var done=function(){var o=btn.textContent;btn.textContent='Copied';setTimeout(function(){btn.textContent=o},1400)};
+  try{navigator.clipboard.writeText(t).then(done,function(){fallback()})}catch(e){fallback()}
+  function fallback(){var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){}ta.remove()}
+}
+$('waShow').textContent='WhatsApp: '+WHATSAPP_LABEL;
+$('copyNum').onclick=function(){copyText(WHATSAPP_LABEL,this)};
+$('enq').addEventListener('submit',function(e){
+  e.preventDefault();
+  var d=byId($('fModel').value), n=$('fName').value.trim(), w=$('fWhere').value.trim(), m=$('fMsg').value.trim();
+  var t='Hello Flykart.fpv,\n'+(d?'I am interested in the '+d.name+' ('+d.code+').':'I would like to know more about your drones.')+(m?'\n'+m:'')+(n||w?'\n\n'+[n,w].filter(Boolean).join(', '):'');
+  $('readyText').textContent=t; $('waLink').href='https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent(t);
+  $('ready').hidden=false; $('ready').scrollIntoView({behavior:'smooth',block:'nearest'});
+});
+$('copyMsg').onclick=function(){copyText($('readyText').textContent,this)};
+
+renderChips(); renderGrid();
+
+/* photo spiral: flows on its own; drag to turn it, tap a photo to pick it */
+(function(){
+  var stage=$('spStage'), svg=$('spSvg'), z=$('zoom');
+  var cards=[].slice.call(stage.querySelectorAll('.sp-card'));
+  var N=cards.length, ANG=50*Math.PI/180, FLOW=.28;   /* photos per second */
+  var still=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var pos=0, speed=still?0:FLOW, goal=null, wait=0, picked=-1, last=0, frame=0;
+  var W=0, H=0, R=0, rise=0, seen=false, hover=false, down=null, moved=false, from=null, at=0;
+  if(still){var dr=svg.querySelector('.sp-drone'); if(dr)dr.remove()}
+  function mod(n){return ((n%N)+N)%N}
+  function near(d){return mod(d+N/2)-N/2}
+  function measure(){
+    W=stage.clientWidth; H=stage.clientHeight; if(!W)return;
+    var narrow=W<640;
+    rise=H*(narrow?.11:.115);
+    var bw=Math.min(520,W*(narrow?.72:.46)), bh=H*(narrow?.42:.52), pad=narrow?10:14;
+    R=narrow?W*.34:Math.min(W*.36,420,(W-bw*.8)/2);
+    cards.forEach(function(c){
+      var r=parseFloat(c.style.getPropertyValue('--r')), w=Math.min(bw,bh*r), h=(w-pad)/r+pad;
+      c.style.width=w+'px'; c.style.height=h+'px'; c.style.marginLeft=(-w/2)+'px'; c.style.marginTop=(-h/2)+'px';
+    });
+    var d='', i, t;
+    for(i=-84;i<=84;i++){t=i/20; d+=(i===-84?'M':'L')+(W/2+Math.sin(t*ANG)*R*1.12).toFixed(1)+' '+(H/2+t*rise*1.12).toFixed(1)}
+    $('spHelix').setAttribute('d',d);
+    draw(); run();
+  }
+  function draw(){
+    cards.forEach(function(c,i){
+      var d=near(i-pos), a=d*ANG, depth=(Math.cos(a)+1)/2, far=Math.abs(d);
+      var scale=(.5+.5*depth)*(1-Math.min(far,5)*.025);
+      var fade=Math.max(0,Math.min(1,(N/2-far)/.8));
+      c.style.transform='translate('+(Math.sin(a)*R).toFixed(1)+'px,'+(d*rise).toFixed(1)+'px) perspective(900px) rotateY('+(Math.sin(a)*-28).toFixed(1)+'deg) scale('+scale.toFixed(3)+')';
+      c.style.zIndex=Math.round(depth*1000-far*10)+10;
+      c.style.opacity=fade.toFixed(2);
+      c.style.pointerEvents=fade<.25?'none':'auto';
+      c.style.setProperty('--veil',(Math.min(1,far)*.1+(1-depth)*.34).toFixed(2));
+    });
+    $('spHelix').style.strokeDashoffset=(pos*36).toFixed(1);
+  }
+  function unpick(){if(picked>-1)cards[picked].classList.remove('on');picked=-1;goal=null}
+  function live(){return seen&&z.hidden&&!document.hidden}
+  function tick(now){
+    frame=0; var dt=Math.min(.05,(now-(last||now))/1000); last=now;
+    if(!down){
+      if(goal!==null){
+        pos+=(goal-pos)*(still?1:Math.min(1,dt*7));
+        if(Math.abs(goal-pos)<.003){pos=goal; wait-=dt; if(wait<=0){unpick();speed=0}}
+      } else {
+        var focus=stage.contains(document.activeElement)&&document.activeElement.matches(':focus-visible');
+        var want=still||focus?0:(hover?FLOW*.25:FLOW);   /* slower under the mouse, so a photo is easy to tap */
+        speed+=(want-speed)*Math.min(1,dt*2.5); pos+=speed*dt;
+      }
+    }
+    draw(); if(live())run();
+  }
+  function run(){if(!frame&&live())frame=requestAnimationFrame(tick)}
+  function pick(i){
+    unpick(); picked=i; cards[i].classList.add('on');
+    goal=pos+near(i-pos); wait=4; speed=0;
+    if(still){pos=goal;draw()} run();
+  }
+  function fill(){var im=cards[at].querySelector('img');$('zImg').src=im.getAttribute('src');$('zImg').alt=im.alt}
+  function open(i){at=i;from=cards[i];fill();z.hidden=false;document.body.style.overflow='hidden';$('zClose').focus()}
+  function close(){z.hidden=true;document.body.style.overflow='';if(from)from.focus({preventScroll:true});last=0;run()}
+  function turn(k){at=mod(at+k);fill()}
+
+  stage.addEventListener('pointerdown',function(e){if(e.button)return;down={x:e.clientX,pos:pos,id:e.pointerId,px:e.clientX,t:e.timeStamp,v:0};moved=false});
+  window.addEventListener('pointermove',function(e){
+    if(!down||e.pointerId!==down.id)return;
+    var dx=e.clientX-down.x, per=Math.max(110,W*.2);
+    if(!moved&&Math.abs(dx)<7)return;
+    if(!moved){moved=true;unpick();stage.classList.add('drag')}
+    var dt=(e.timeStamp-down.t)/1000; if(dt>0)down.v=-(e.clientX-down.px)/per/dt;
+    down.px=e.clientX; down.t=e.timeStamp; pos=down.pos-dx/per; draw();
+  });
+  function up(e){
+    if(!down||e.pointerId!==down.id)return;
+    if(moved&&!still)speed=e.timeStamp-down.t<120?Math.max(-4,Math.min(4,down.v)):0;   /* a flick carries on, then settles */
+    down=null; stage.classList.remove('drag'); run();
+  }
+  window.addEventListener('pointerup',up); window.addEventListener('pointercancel',up);
+  cards.forEach(function(c,i){c.addEventListener('click',function(e){
+    if(moved&&e.detail){moved=false;return}
+    if(picked===i||Math.abs(near(i-pos))<.4)open(i); else pick(i);
+  });
+  c.addEventListener('focus',function(){if(c.matches(':focus-visible'))pick(i)})});
+  stage.addEventListener('wheel',function(e){
+    var dx=e.shiftKey&&!e.deltaX?e.deltaY:e.deltaX;
+    if(Math.abs(dx)<=Math.abs(e.shiftKey?0:e.deltaY))return;
+    e.preventDefault(); unpick(); speed=0; pos+=dx/220; draw(); run();
+  },{passive:false});
+  stage.addEventListener('pointerenter',function(e){if(e.pointerType==='mouse')hover=true});
+  stage.addEventListener('pointerleave',function(){hover=false});
+  stage.addEventListener('keydown',function(e){
+    if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
+    e.preventDefault();
+    var i=mod(Math.round(goal!==null?goal:pos)+(e.key==='ArrowLeft'?-1:1));
+    pick(i); cards[i].focus({preventScroll:true});
+  });
+  $('zClose').onclick=close; $('zPrev').onclick=function(){turn(-1)}; $('zNext').onclick=function(){turn(1)};
+  z.addEventListener('click',function(e){if(e.target===z)close()});
+  window.addEventListener('hashchange',function(){if(!z.hidden)close()});
+  document.addEventListener('keydown',function(e){
+    if(z.hidden)return;
+    if(e.key==='Escape')close(); else if(e.key==='ArrowLeft')turn(-1); else if(e.key==='ArrowRight')turn(1);
+    else if(e.key==='Tab'){
+      var f=[$('zClose'),$('zPrev'),$('zNext')], k=f.indexOf(document.activeElement);
+      e.preventDefault(); f[(k+(e.shiftKey?2:1))%3].focus();
+    }
+  });
+  if('ResizeObserver' in window)new ResizeObserver(measure).observe(stage);
+  window.addEventListener('resize',measure); window.addEventListener('hashchange',function(){setTimeout(measure,0)});
+  document.addEventListener('visibilitychange',function(){last=0;run()});
+  if('IntersectionObserver' in window)new IntersectionObserver(function(es){seen=es[0].isIntersecting;last=0;run()},{threshold:.1}).observe(stage); else {seen=true}
+  setTimeout(measure,0);
+})();
+
+/* founder view: shown when the Founder menu link or the home page "Know more" sets #founder */
+function route(){
+  var f=location.hash==='#founder';
+  $('home').hidden=f; $('founder').hidden=!f;
+  Array.prototype.forEach.call(document.querySelectorAll('[data-founder]'),function(a){a.classList.toggle('on',f)});
+  if(f){window.scrollTo(0,0);return}
+  var id=location.hash.slice(1), t=id&&document.getElementById(id);
+  if(t&&id!=='top') t.scrollIntoView(); else if(id==='top') window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route); route();
+</script>
+</body>
+</html>
